@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="706" viewBox="0 0 1200 706" role="img" aria-labelledby="title desc">
+<title id="title">MemoryShield V2.1 受控记忆架构</title>
+<desc id="desc">受控执行器与低信任 MCP 适配器通过数据接口访问服务。独立管理端负责确认与撤销。服务先提交隔离，再按最新状态恢复。各入口共用一个 SQLite 权威库。评估真值不进入服务。</desc>
+<defs>
+ <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#4e637c"/></marker>
+ <style>
+ text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#132e48}
+ .head{font-size:22px;font-weight:700}.body{font-size:17px;fill:#37526a}
+ .small{font-size:16px;fill:#42607a;font-weight:600;letter-spacing:1px}
+ .box{fill:white;stroke:#b9cbd9;stroke-width:1.5}
+ .wire{fill:none;stroke:#4e637c;stroke-width:2;marker-end:url(#arrow)}
+ </style>
+</defs>
+<rect width="1200" height="706" rx="22" fill="#f4f7fa"/>
+<text x="42" y="53" font-size="29" font-weight="700">MemoryShield  /  受控记忆的读写与撤销</text>
+<text x="1156" y="51" class="small" text-anchor="end">V2.1   ·   设计稿</text>
+<path d="M42 76H1158" stroke="#c0d1dc"/>
+<rect x="358" y="95" width="470" height="485" rx="17" fill="#e1f2ee" stroke="#82bcb1"/>
+<g class="small">
+ <text x="42" y="128">01   输入与权限</text>
+ <text x="382" y="128">02   独立服务  /  可信边界</text>
+ <text x="884" y="128">03   本地持久化</text>
+</g>
+<g class="box">
+ <rect x="42" y="154" width="262" height="106" rx="12"/>
+ <rect x="42" y="290" width="262" height="106" rx="12"/>
+ <rect x="42" y="438" width="262" height="112" rx="12"/>
+ <rect x="382" y="154" width="420" height="106" rx="12"/>
+ <rect x="382" y="290" width="420" height="106" rx="12"/>
+ <rect x="382" y="438" width="193" height="112" rx="12"/>
+ <rect x="610" y="438" width="192" height="112" rx="12"/>
+ <rect x="884" y="154" width="274" height="396" rx="12"/>
+</g>
+<g class="wire">
+ <path d="M304 207H381"/><path d="M304 343H381"/><path d="M304 494H381"/>
+ <path d="M592 260V289"/><path d="M575 494H609"/>
+ <path d="M802 207H883"/><path d="M802 343H883"/><path d="M478 438V417H854V451H883"/><path d="M802 494H883"/>
+</g>
+<g class="head">
+ <text x="61" y="194">受控执行器</text>
+ <text x="61" y="330">Codex MCP</text>
+ <text x="61" y="480">独立管理端</text>
+ <text x="405" y="194">受控采集与字段映射</text>
+ <text x="405" y="330">提议与检索网关</text>
+ <text x="401" y="480">① 撤销并隔离</text>
+ <text x="627" y="480">② 按证据恢复</text>
+ <text x="904" y="194">SQLite 权威状态</text>
+</g>
+<g class="body">
+ <text x="61" y="231">输入清单 · 确定性变换</text>
+ <text x="61" y="367">上下文不全时隔离提议</text>
+ <text x="61" y="518">单独认证 · 确认与处置</text>
+ <text x="405" y="231">校验清单，记录来源与实际依赖</text>
+ <text x="405" y="367">限定作用域，复核当前版本与全部祖先</text>
+ <text x="401" y="518">提交后禁止使用</text>
+ <text x="627" y="518">无证据则留空</text>
+ <text x="904" y="231">同库事务 · 作用域约束</text>
+ <text x="904" y="294">来源、版本与依赖边</text>
+ <text x="904" y="331">当前值与业务修订</text>
+ <text x="904" y="368">撤销账本与状态修订号</text>
+ <text x="904" y="405">审批、幂等记录与审计</text>
+ <text x="904" y="480">可重建的检索索引</text>
+ <text x="904" y="517">只提供候选 ID</text>
+</g>
+<path d="M904 256H1138M904 438H1138" stroke="#c0d1dc"/>
+<rect x="42" y="606" width="1116" height="68" rx="12" fill="#173650"/>
+<text x="66" y="648" font-size="18" style="fill:white">离线评估  /  隐藏真值只用于评分。服务仅接收可观测事件，评估器单独核对返回值、拒绝原因及恢复代价。</text>
+</svg>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>MemoryShield · Controlled Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#123449;background:#f3f6f6;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main,header>div{width:min(1120px,92%);margin:auto}header{background:#122f42;color:white}
+header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header>div{min-height:74px}b{font-size:20px;letter-spacing:.3px}small{font-size:13px;color:#576d7c}
+header small{color:#96ddcc;letter-spacing:1.4px;margin-left:14px}h1{font-size:clamp(25px,3vw,36px);margin:32px 0 0}
+h2{margin:0;font-size:20px}p{margin:6px 0 18px;color:#506875}section{background:white;border:1px solid #d8e2e5;border-radius:16px;padding:24px;margin:18px 0}
+button,select{font:inherit;background:white;padding:6px 14px;border-radius:8px;border:1px solid #bccdd2;color:inherit;cursor:pointer}
+button:hover,button.on{background:#145d59;border-color:#145d59;color:white}button:disabled{opacity:.45;cursor:default}
+#lang{background:transparent;color:white}#steps{display:flex;gap:5px;flex-wrap:wrap;margin:20px 0}
+#steps button{flex:1;min-width:70px;font-variant-numeric:tabular-nums}
+#frame{font-size:19px;font-weight:600}#items{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:18px 0}
+.card{padding:14px 16px;background:#eff8f5;border:1px solid #c9e8df;border-radius:12px;overflow-wrap:anywhere}
+.card strong{display:block;color:#176956;font-size:18px}.card em{font-size:18px;font-style:normal;display:block;margin:7px 0}
+.off{background:#f7f8f9;border:1px dashed #c9d4d7}.off strong,.off small,.off em{color:#687884}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin:25px 0 10px}.metric{font-size:17px;font-weight:600}
+.track{height:12px;background:#eaf0f1;border-radius:6px;overflow:hidden;margin:5px 0 15px}
+.track div{height:100%;background:#14776b;border-radius:6px}.risk .track div{background:#b35736}.note{border-left:4px solid #cd7957;background:#fff6ee;padding:12px 16px;color:#773f27}
+footer{margin:25px 0 40px;color:#546f7b}a{color:#116b60}#meta{font-family:monospace}label{display:inline-flex;align-items:center;gap:8px}
+@media(max-width:700px){.charts{grid-template-columns:1fr;gap:10px}section{padding:16px}header small{display:none}.card{padding:10px}#items{grid-template-columns:repeat(2,1fr)}}
+</style>
+<header><div><b>MemoryShield <small>V2.1　/　CONTROLLED LAB</small></b><button id="lang">English</button></div></header>
+<main>
+<h1 data-en="Which memories survive revocation?">撤销一个来源后，哪些记忆还能用？</h1>
+<p data-en="Offline replay of Python results with synthetic inputs. No connection to a live memory store.">离线回放 Python 实验结果，数据均为合成示例。此页面不连接实际记忆库。</p>
+<section>
+<div class="row"><h2 data-en="01　Trace replay">01　撤销过程回放</h2><small id="meta"></small></div>
+<div id="steps"></div>
+<div class="row"><div id="frame" aria-live="polite"></div><div><button id="prev" data-en="Back">上一步</button> <button id="next" data-en="Next">下一步</button></div></div>
+<div id="items"></div>
+<small data-en="C combines A and B. D only copies A. E lacks evidence. F is added after preview and depends on C. G supplies a new revision of B.">C 合并 A 和 B，D 只复制 A。E 缺少证据，F 在预览后依赖 C 生成。G 为 B 提供新修订。</small>
+</section>
+<section>
+<div class="row"><h2 data-en="02　Dependency loss experiment">02　依赖缺失实验</h2>
+<div class="row"><label><span data-en="Target loss">目标缺边率</span><select id="pct"><option>0%</option><option>10%</option><option selected>30%</option><option>50%</option></select></label>
+<label><input type="checkbox" checked id="flag"><span data-en="Missing inputs detected">有缺失提示</span></label></div></div>
+<p id="caption"></p>
+<div class="charts" aria-live="polite"><div><div class="metric" data-en="Normal records retained · higher is better">正常派生保留率 · 越高越好</div><div id="normal"></div></div>
+<div class="risk"><div class="metric" data-en="Revoked dependencies still visible · lower is better">违规派生漏放率 · 越低越好</div><div id="risk"></div></div></div>
+<div class="note" data-en="Silent loss can make an unsafe record look independent. Try switching off detection. This pilot covers one-step synthetic derivations only.">静默丢失可能让违规记录看起来有独立证据。取消勾选“有缺失提示”可查看差异。实验仅覆盖单层合成派生。</div>
+</section>
+<footer><a href="pilot.json" data-en="Raw pilot data">原始实验数据</a>　·　<a href="architecture.svg" data-en="Architecture">架构图</a>　·　<a href="README.md" data-en="Local guide">使用说明</a></footer>
+</main>
+<script>
+const lab=__LAB_JSON__;
+const $=id=>document.getElementById(id);
+let index=3,en=false;
+const t=(zh,eng)=>en?eng:zh;
+const texts=Array.from(document.querySelectorAll('[data-en]'));
+texts.forEach(el=>el.dataset.zh=el.textContent);
+function el(tag,value,cls=''){let n=document.createElement(tag);n.textContent=value;n.className=cls;return n}
+function draw(){
+ const f=lab.frames[index];
+ $('frame').textContent=en?f.en:f.zh;
+ $('meta').textContent='REV '+f.rev+'  /  EPOCH '+f.epoch;
+ $('steps').replaceChildren();
+ lab.frames.forEach((_,i)=>{let b=el('button','0'+(i+1),i===index?'on':'');b.onclick=()=>{index=i;draw()};b.setAttribute('aria-pressed',i===index);$('steps').append(b)});
+ $('prev').disabled=index===0;$('next').disabled=index===lab.frames.length-1;
+ $('items').replaceChildren();
+ for(let k of 'ABCDEF'){
+  const r=f.items.find(v=>v.k===k),card=el('div','','card'+(r?'':' off'));
+  const state=k==='E'?t('隔离','Quarantined'):k==='F'&&index<2?t('尚未写入','Not created'):t('不可用','Unavailable');
+  card.append(el('strong',k),el('em',r?r.body:'—'),el('small',r?(r.kind==='preference'?t('偏好','Preference'):t('事实','Fact'))+' · v'+r.revision:state));$('items').append(card)
+ }
+ charts()
+}
+function charts(){
+ let pct=parseInt($('pct').value);$('flag').disabled=!pct;
+ if(!pct)$('flag').checked=true;
+ let suffix='-'+pct+'-'+($('flag').checked?'flag':'silent');
+ let base=lab.stats['B5'+suffix];
+ $('caption').textContent=base.n+t(' 组配对输入，实际缺失 ',' paired inputs · missing edges ')+base.missing+' / '+base.edges;
+ for(let [id,field,total] of [['normal','kept','clean'],['risk','leaked','bad']]){
+  $(id).replaceChildren();
+  for(let policy of ['B5','B6']){
+   let r=lab.stats[policy+suffix],rate=100*r[field]/r[total],label=el('div','','row'),bar=el('div','','track'),fill=el('div','');
+   label.append(el('span',policy==='B5'?t('整组继承','Full envelope'):t('字段投影','Field projection')),el('small',r[field]+' / '+r[total]+'　'+rate.toFixed(1)+'%'));
+   fill.style.width=rate+'%';bar.append(fill);$(id).append(label,bar)
+  }
+ }
+}
+$('prev').onclick=()=>{if(index>0)index--;draw()};$('next').onclick=()=>{if(index<6)index++;draw()};
+$('pct').onchange=$('flag').onchange=charts;
+$('lang').onclick=()=>{en=!en;document.documentElement.lang=en?'en':'zh-CN';texts.forEach(n=>n.textContent=en?n.dataset.en:n.dataset.zh);$('lang').textContent=en?'中文':'English';draw()};draw();
+</script></html>

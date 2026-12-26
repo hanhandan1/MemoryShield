@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.sqlite3*
+*.db
+*.db-*
+.venv/
+.env
+.lab-*/
+*.key
+*.checkpoint.json
+.ms3-state/
+.ms4-state/
+
+ops/.venv/
+*.zip
+*.sha256
+SHA256SUMS

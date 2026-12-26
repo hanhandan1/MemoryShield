@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MemoryShield / Console</title>
+<link rel="stylesheet" href="/ui.css"><script defer src="/ui.js"></script>
+</head><body>
+<header><div class="wrap row"><b>MemoryShield <small> / 02</small></b><nav>
+<button id="reload" data-en="Refresh">刷新</button> <button id="lang">English</button></nav></div></header>
+<main class="wrap">
+<div class="row hero"><div><div class="caps">LOCAL LAB　 /　 SQLITE</div>
+<h1 data-en="Memory & recovery">记忆与恢复</h1></div>
+<button id="add" class="primary" disabled data-en="＋ Add evidence">＋ 添加证据</button></div>
+<div class="health" id="health" data-state="pending">
+<strong id="connection" role="status" data-en="Connecting">正在连接</strong>
+<span id="lastSync"></span><span id="lifetime"></span>
+</div>
+<div id="workspace" hidden>
+<div id="stats"></div>
+<p id="notice" role="status"></p>
+<div class="layout">
+<div>
+<section><div class="row"><h2 data-en="Memory vault">记忆库</h2><input type="search" id="search" placeholder="搜索 / Search" aria-label="Search"></div>
+<div id="records"></div></section>
+<section><h2 data-en="Dependency graph">依赖关系</h2>
+<p data-en="Select a node to inspect its inputs. Arrows point to derived records.">选中节点查看输入。箭头指向派生结果。</p>
+<div class="scroll"><svg id="graph" role="img" aria-label="Dependency graph"></svg></div>
+</section>
+</div>
+<aside>
+<section><div class="caps">INSPECT</div><h2 id="title"></h2><div id="detail"></div></section>
+<section><h2 data-en="Recovery">恢复处置</h2><div id="cases"></div></section>
+<section><h2 data-en="Recent operations">最近操作</h2><div id="log"></div></section>
+</aside>
+</div>
+</div>
+<p data-en="Local lab only. Proposals and revoked text stay hidden. Close the server terminal to end the session.">仅用于本地实验。提议和已撤销内容默认隐藏。在服务终端按 Ctrl+C 结束会话。</p>
+</main>
+<dialog id="entry"><form id="form"><h2 data-en="Add evidence">添加证据</h2>
+<label><span data-en="Key">记忆键</span><input required name="key" maxlength="128"></label>
+<label><span data-en="Value">内容</span><textarea required name="value" maxlength="8192"></textarea></label>
+<label><span data-en="Unique source revision">唯一来源版本</span><input required name="origin" maxlength="256"></label>
+<label><span data-en="Type">类型</span><select name="kind"><option value="fact" data-en="Fact">事实</option><option value="preference" data-en="Preference">偏好</option></select></label>
+<label class="inline"><input type="checkbox" name="support"><span data-en="Independent support for this exact current value">为当前同值增加独立证据</span></label>
+<div class="row"><button type="button" class="cancel" data-en="Cancel">取消</button><button class="primary" data-en="Preview">预览</button></div></form></dialog>
+<dialog id="preview"><h2 id="caption"></h2><p id="hint"></p><pre id="diff"></pre>
+<div class="row"><button class="cancel" data-en="Cancel">取消</button><button class="primary" id="apply" data-en="Confirm">确认提交</button></div></dialog>
+</body></html>

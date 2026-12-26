@@ -1,0 +1,20 @@
+name: Core tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install verified offline wheels
+        shell: cmd
+        run: Prepare-MemoryShield.cmd
+      - name: Run core tests
+        shell: powershell
+        run: .\ops\.venv\Scripts\python.exe -B -m unittest discover -s v4_tests
+      - name: Check JavaScript syntax
+        run: node --check memoryshield/v4/app.js
